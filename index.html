@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar Lab — FMCW, Interactive</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="zoom-root">
+  <header id="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12 12 L19 5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+        <path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 7.5a4.5 4.5 0 0 1 4.5 4.5"/>
+      </svg>
+      <h1>RADAR&nbsp;LAB</h1>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn" data-tab="why"><i>1</i>WHY FMCW?</button>
+      <button class="tab-btn" data-tab="build"><i>2</i>HOW IT'S BUILT</button>
+      <button class="tab-btn" data-tab="velocity"><i>3</i>VELOCITY &amp; DOPPLER</button>
+    </nav>
+    <div class="zoom-controls" title="Zoom (Ctrl + scroll)">
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+      <span id="zoom-level">100%</span>
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+      <button id="zoom-reset" aria-label="Reset zoom">1:1</button>
+    </div>
+  </header>
+
+  <!-- semi-hidden theme switch: faint until hovered -->
+  <button id="theme-toggle" aria-label="Switch dark / light theme" title="Dark / light">
+    <svg id="theme-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4.4"/>
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19"/>
+    </svg>
+  </button>
+
+  <main>
+    <!-- ================= TAB 1 : WHY FMCW? ================= -->
+    <section id="tab-why" class="tab-panel">
+      <div class="why-wrap">
+        <div class="why-stepper" id="why-stepper">
+          <button class="why-step" data-stage="0"><b>1</b>PULSED</button>
+          <span class="why-arrow">▸</span>
+          <button class="why-step" data-stage="1"><b>2</b>CW</button>
+          <span class="why-arrow">▸</span>
+          <button class="why-step" data-stage="2"><b>3</b>MODULATE</button>
+          <span class="why-arrow">▸</span>
+          <button class="why-step" data-stage="3"><b>4</b>FMCW</button>
+        </div>
+        <div class="why-stage-row">
+          <button class="why-chev" id="why-prev" aria-label="Previous stage">‹</button>
+          <div class="card why-canvas-card">
+            <canvas id="why-canvas"></canvas>
+            <div class="caption" id="why-caption">PULSED RADAR</div>
+          </div>
+          <button class="why-chev" id="why-next" aria-label="Next stage">›</button>
+        </div>
+        <div class="why-bottom">
+          <div class="card why-verdict" id="why-verdict"></div>
+          <div class="card controls" id="why-controls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 : HOW IT'S BUILT ================= -->
+    <section id="tab-build" class="tab-panel">
+      <div class="build-grid">
+        <div class="card bd-card">
+          <canvas id="bd-canvas"></canvas>
+          <div class="caption">SIGNAL CHAIN — CLICK A BLOCK TO PROBE IT</div>
+        </div>
+        <div class="card probe-card">
+          <canvas id="probe-canvas"></canvas>
+          <div class="probe-note" id="probe-note"></div>
+          <div class="caption" id="probe-caption">SIGNAL AT PROBE</div>
+        </div>
+        <aside class="card controls" id="build-controls"></aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 : VELOCITY & DOPPLER ================= -->
+    <section id="tab-velocity" class="tab-panel">
+      <div class="vel-grid">
+        <div class="card vel-scene-card">
+          <canvas id="vel-scene"></canvas>
+          <div class="caption">TOP VIEW — ONE CHIRP EVERY T<sub>c</sub></div>
+        </div>
+        <div class="card vel-stack-card">
+          <canvas id="vel-stack"></canvas>
+          <div class="caption">CHIRP STACK · FAST TIME / SLOW TIME</div>
+        </div>
+        <div class="card vel-map-card">
+          <canvas id="vel-map"></canvas>
+          <div class="caption">RANGE–DOPPLER MAP (2D FFT)</div>
+        </div>
+        <aside class="card controls" id="vel-controls"></aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/why.js"></script>
+<script src="js/build.js"></script>
+<script src="js/velocity.js"></script>
+</body>
+</html>

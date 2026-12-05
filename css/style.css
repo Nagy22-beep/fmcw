@@ -1,0 +1,365 @@
+/* ============================================================
+   Radar Lab v3 — layout & theme
+   Dark slate theme sampled from Marshall Bruner's radar
+   animations, plus an eye-comfort light theme. Toggle is the
+   small faint button pinned to the right edge of the header.
+   Single screen (no scroll), tabbed, zoomable.
+   ============================================================ */
+
+:root,
+[data-theme="dark"] {
+  --bg:        #0f242e;
+  --stage:     #17333f;   /* canvas slate, sampled from the videos */
+  --panel:     #122931;
+  --panel-2:   #16323c;
+  --line:      #24444f;
+  --ink:       #e9f2f4;
+  --ink-dim:   #7fa3ae;
+  --tx:        #f2e33b;   /* yellow  — transmitted signal        */
+  --rx:        #58c4dd;   /* cyan    — received / data           */
+  --beat:      #f0a050;   /* orange  — beat / processing         */
+  --good:      #7bc47f;
+  --bad:       #e8534a;
+  --grid:      #2e5260;
+  --on-accent: #0b1c22;   /* text on top of the yellow accent    */
+  --mono:      "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --serif:     Georgia, "Times New Roman", serif;
+}
+
+[data-theme="light"] {
+  --bg:        #e9e4d8;
+  --stage:     #f7f3e9;   /* paper canvas */
+  --panel:     #f1ecdf;
+  --panel-2:   #faf7ee;
+  --line:      #d4ccb8;
+  --ink:       #1d3742;
+  --ink-dim:   #61808c;
+  --tx:        #b39200;   /* deepened for contrast on paper      */
+  --rx:        #1779a8;
+  --beat:      #c2660f;
+  --good:      #2f8a3c;
+  --bad:       #cf352c;
+  --grid:      #ddd5c2;
+  --on-accent: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#zoom-root {
+  width: 100vw;
+  height: 100vh;
+  transform-origin: top left;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------ header ------------------------------ */
+
+#topbar {
+  height: 54px;
+  flex: 0 0 54px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 9px; color: var(--rx); }
+.brand h1 { font-size: 14px; letter-spacing: 4px; font-weight: 700; color: var(--ink); }
+.logo { display: block; }
+
+.tabs { display: flex; gap: 6px; flex: 1; justify-content: center; }
+
+.tab-btn {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  padding: 8px 16px;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.tab-btn i {
+  font-style: normal;
+  font-size: 10px;
+  width: 17px; height: 17px; line-height: 17px;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.tab-btn:hover { color: var(--ink); border-color: var(--rx); }
+.tab-btn.active {
+  color: var(--on-accent);
+  background: var(--tx);
+  border-color: var(--tx);
+  font-weight: 700;
+}
+
+.zoom-controls { display: flex; align-items: center; gap: 6px; font-family: var(--mono); }
+.zoom-controls button {
+  height: 30px; min-width: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+}
+.zoom-controls button:hover { border-color: var(--rx); color: var(--rx); }
+#zoom-reset { min-width: 42px; font-size: 11px; }
+#zoom-level { min-width: 46px; text-align: center; font-size: 12px; color: var(--ink-dim); }
+
+/* -------------------- semi-hidden theme switch -------------------- */
+
+#theme-toggle {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 60;
+  width: 21px; height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-dim);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-right: none;
+  border-radius: 12px 0 0 12px;   /* half-pill peeking from the edge */
+  cursor: pointer;
+  opacity: 0.22;                  /* deliberately faint */
+  transition: opacity .25s ease, transform .25s ease;
+}
+#theme-toggle:hover { opacity: 1; transform: translateY(-50%) scale(1.1); }
+[data-theme="light"] #theme-icon { transform: rotate(180deg); }
+#theme-icon { transition: transform .4s ease; }
+
+/* ------------------------------ main ------------------------------ */
+
+main { flex: 1; min-height: 0; position: relative; }
+
+.tab-panel { position: absolute; inset: 0; display: none; }
+.tab-panel.active { display: block; }
+
+.card {
+  position: relative;
+  background: var(--stage);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+}
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.caption {
+  position: absolute;
+  left: 12px; top: 9px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+
+/* ------------------------------ controls ------------------------------ */
+
+.controls { padding: 12px 14px; overflow: hidden; }
+.controls h3 {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 2px;
+  color: var(--ink-dim);
+  margin: 10px 0 6px;
+}
+.controls h3:first-child { margin-top: 0; }
+
+.slider-row { margin-bottom: 9px; }
+.slider-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12px; margin-bottom: 2px;
+}
+.slider-name { color: var(--ink); }
+.slider-val { font-family: var(--mono); font-size: 12px; color: var(--tx); }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%; height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 2px; background: var(--grid);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--tx);
+  margin-top: -5.5px;
+  border: none;
+}
+input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--grid); }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--tx); border: none; }
+
+.readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.readout {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+.r-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
+  color: var(--ink-dim);
+  margin-bottom: 2px;
+}
+.r-value { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--tx); }
+.r-value em { font-style: normal; font-size: 10px; color: var(--ink-dim); margin-left: 2px; }
+.r-value.rx { color: var(--rx); }
+.r-value.bad { color: var(--bad); }
+.r-value.good { color: var(--good); }
+
+.btn-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.preset-btn {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  padding: 7px 4px;
+  color: var(--ink-dim);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.preset-btn:hover { color: var(--ink); border-color: var(--rx); }
+
+.note-text { font-size: 11.5px; color: var(--ink-dim); line-height: 1.5; padding: 4px 2px; }
+
+/* ===================== TAB 1 : WHY FMCW? ===================== */
+
+.why-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.why-stepper { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 0 0 40px; }
+.why-step {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  padding: 7px 18px;
+  color: var(--ink-dim);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.why-step b {
+  font-size: 11px; width: 20px; height: 20px; line-height: 19px;
+  text-align: center; border: 1px solid currentColor; border-radius: 50%;
+}
+.why-step:hover { color: var(--ink); border-color: var(--rx); }
+.why-step.active { color: var(--on-accent); background: var(--tx); border-color: var(--tx); font-weight: 700; }
+.why-arrow { color: var(--ink-dim); font-size: 15px; }
+
+.why-stage-row { flex: 1; min-height: 0; display: flex; gap: 8px; align-items: stretch; }
+.why-canvas-card { flex: 1; }
+.why-chev {
+  flex: 0 0 34px;
+  font-size: 26px;
+  color: var(--ink-dim);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.why-chev:hover { color: var(--tx); border-color: var(--tx); }
+
+.why-bottom {
+  flex: 0 0 178px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 8px;
+}
+.why-verdict { padding: 10px 12px; overflow: hidden; }
+.why-verdict h4 {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1.6px;
+  color: var(--ink-dim); margin-bottom: 6px;
+}
+.verdict-line {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12.5px; padding: 2.5px 0; color: var(--ink);
+}
+.verdict-line .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+.verdict-line .dot.good { background: var(--good); }
+.verdict-line .dot.bad  { background: var(--bad); }
+
+#why-controls { display: flex; gap: 14px; }
+#why-controls .ctl-col { flex: 1; min-width: 0; }
+
+/* ===================== TAB 2 : HOW IT'S BUILT ===================== */
+
+.build-grid {
+  height: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: 46fr 54fr;
+  grid-template-areas:
+    "bd      controls"
+    "probe   controls";
+}
+.bd-card { grid-area: bd; }
+.bd-card canvas { cursor: pointer; }
+.probe-card { grid-area: probe; }
+#build-controls { grid-area: controls; }
+
+.probe-note {
+  position: absolute;
+  left: 12px; right: 12px; bottom: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+.probe-note b { color: var(--ink); font-weight: 600; }
+.probe-note i { color: var(--beat); font-family: var(--serif); }
+
+/* ===================== TAB 3 : VELOCITY & DOPPLER ===================== */
+
+.vel-grid {
+  height: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  grid-template-columns: 30fr 38fr 32fr 250px;
+  grid-template-areas:
+    "scene stack map controls";
+}
+.vel-scene-card { grid-area: scene; }
+.vel-stack-card { grid-area: stack; }
+.vel-map-card   { grid-area: map; }
+#vel-controls   { grid-area: controls; }
